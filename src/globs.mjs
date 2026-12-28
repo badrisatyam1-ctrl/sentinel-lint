@@ -91,7 +91,7 @@ export function globToRegExp(pattern) {
   return new RegExp('^' + out + '$');
 }
 
-function normalizePath(filePath) {
+export function normalizePath(filePath) {
   let normalized = String(filePath);
   if (normalized.includes('\\')) normalized = normalized.replace(/\\/g, '/');
   if (normalized.startsWith('./')) normalized = normalized.slice(2);
@@ -132,6 +132,19 @@ export function matchesAnyGlob(filePath, patterns) {
   const normalized = normalizePath(filePath);
   for (const pattern of patterns) {
     if (matchesNormalized(normalized, pattern)) return true;
+  }
+  return false;
+}
+
+/**
+ * True when at least one pattern matches a path that is already normalized.
+ * @param {string} normalizedPath Result of normalizePath.
+ * @param {Iterable<string>} patterns
+ * @returns {boolean}
+ */
+export function matchesAnyGlobNormalized(normalizedPath, patterns) {
+  for (const pattern of patterns) {
+    if (matchesNormalized(normalizedPath, pattern)) return true;
   }
   return false;
 }

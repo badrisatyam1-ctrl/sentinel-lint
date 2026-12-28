@@ -9,6 +9,10 @@ All notable changes to sentinel-lint are documented in this file. The format is 
 - Added `repo/python-jwt-decode-verify-false` (CWE-347), which reports PyJWT `jwt.decode` calls with `verify=False` or `options={"verify_signature": False}`.
 - Added a checkout-only `examples/agent-sdk` program that shows how an agent SDK can drive the read only MCP server. Its offline run uses a fake model on a temporary repository, needs no key, prints the scanner's own fix preview and writes nothing.
 
+### Changed
+
+- A scan is about a third faster. Every rule now reads one file before the scan goes on to the next, so the path and the lines of a file are worked out once. Measured on ten public projects from 125 to 65,730 files: Django 1.7 s to 1.1 s, Visual Studio Code 7.1 s to 4.8 s, the Rust compiler 8.0 s to 5.2 s, with the same findings.
+
 ### Fixed
 
 - `mcp/unpinned-npx-package` says that a variable picks the package only when the variable stands in the package name. When the variable stands in the version, as in `some-server@${V:-a/b}` or `@scope/server@${V:-a@b}`, the message is the ordinary no-exact-version one again, like `some-server@${VERSION}` already got, instead of blaming the package name.

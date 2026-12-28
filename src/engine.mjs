@@ -8,7 +8,7 @@
 
 import { getHeapStatistics } from 'node:v8';
 import { DEFAULT_CONFIG, isPlainObject } from './config.mjs';
-import { matchesAnyGlob } from './globs.mjs';
+import { matchesAnyGlobNormalized, normalizePath } from './globs.mjs';
 import { buildIgnoreMap, hasIgnoreMarkers } from './ignore.mjs';
 import { withLimits } from './limits.mjs';
 import { loadBuiltinRules } from './rules/index.mjs';
@@ -501,31 +501,37 @@ export async function scan(options = {}) {
   const unscanned = isStartable ? await findUnscannedStarts(walked.unscanned, { pinned: options.pinned === true }) : undefined;
 
   startWorkflowScan();
-  for (const rule of enabledRules) {
-    if (rule.scope === 'repo') {
-      if (walked.rootType === 'file') continue;
-      const ctx = {
-        path: null,
-        file: null,
-        text: '',
-        lines: [],
-        lineCount: 0,
-        root: walked.root,
-        config,
-        files: walked.files,
-        workflowsRead: walked.workflowsRead,
-        unscanned,
-        paths: repositoryPaths,
-        read: readRepositoryFile,
-        report: () => {},
-      };
-      runRuleCheck(rule, ctx, null);
-      continue;
-    }
 
-    for (const file of walked.files) {
+  // Repo-scoped rules run once each.
+  for (const rule of enabledRules) {
+    if (rule.scope !== 'repo') continue;
+    if (walked.rootType === 'file') continue;
+    const ctx = {
+      path: null,
+      file: null,
+      text: '',
+      lines: [],
+      lineCount: 0,
+      root: walked.root,
+      config,
+      files: walked.files,
+      workflowsRead: walked.workflowsRead,
+      unscanned,
+      paths: repositoryPaths,
+      read: readRepositoryFile,
+      report: () => {},
+    };
+    runRuleCheck(rule, ctx, null);
+  }
+
+  // All rules read one file before the next one: its path is normalized once, and the
+  // caches that hold only the last file (line starts, workflow model, lines) serve every rule.
+  const fileRules = enabledRules.filter((rule) => rule.scope !== 'repo');
+  for (const file of walked.files) {
+    const normalizedPath = normalizePath(file.path);
+    for (const rule of fileRules) {
       const hasGlobs = rule.appliesTo.length > 0;
-      if (hasGlobs && !matchesAnyGlob(file.path, rule.appliesTo)) continue;
+      if (hasGlobs && !matchesAnyGlobNormalized(normalizedPath, rule.appliesTo)) continue;
 
       if (rule.match !== null) {
         let matched = false;
