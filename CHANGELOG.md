@@ -6,6 +6,7 @@ All notable changes to sentinel-lint are documented in this file. The format is 
 
 ### Added
 
+- Added `terraform/imds-v1-allowed`, which reports `http_tokens = "optional"` in `metadata_options` on EC2 instances and launch templates, allowing IMDSv1. Contributed by [@s0um1kx](https://github.com/s0um1kx) in [#156](https://github.com/draarivpatel-ui/sentinel-lint/pull/156).
 - Added `terraform/rds-global-cluster-unencrypted`, which reports an RDS global cluster that turns storage encryption off. Contributed by [@haseemajaz](https://github.com/haseemajaz) in [#241](https://github.com/draarivpatel-ui/sentinel-lint/pull/241).
 
 ### Changed

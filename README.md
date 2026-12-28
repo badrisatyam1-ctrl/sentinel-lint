@@ -31,7 +31,7 @@ Dockerfiles, Compose files, Kubernetes manifests, Helm charts and Terraform. It
 also finds committed credentials, such as cloud keys and database passwords. It
 tells you what is wrong, where it is and how to fix it.
 
-It ships **86 security rules**, scans offline and has no runtime dependencies.
+It ships **87 security rules**, scans offline and has no runtime dependencies.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/draarivpatel-ui/sentinel-lint/main/.github/assets/demo.png" width="820" alt="sentinel-lint scanning the bundled vulnerable example and reporting one critical, two error and one warning finding">
@@ -104,7 +104,7 @@ or drive the read only MCP server in a repository you do not trust; see
 | Attack chains | 1 | Weak CI combined with risky agent or MCP settings in one repository |
 
 <details>
-<summary><b>See all 86 rules</b></summary>
+<summary><b>See all 87 rules</b></summary>
 
 | Rule | Severity | Catches |
 | ---- | -------- | ------- |
@@ -194,6 +194,7 @@ or drive the read only MCP server in a repository you do not trust; see
 | [`terraform/rds-global-cluster-unencrypted`](docs/rules.md#terraformrds-global-cluster-unencrypted) | warning | RDS global cluster explicitly disables storage encryption |
 | [`terraform/kms-key-rotation-disabled`](docs/rules.md#terraformkms-key-rotation-disabled) | warning | KMS key explicitly disables automatic key rotation |
 | [`terraform/open-security-group-ingress`](docs/rules.md#terraformopen-security-group-ingress) | critical | Security group ingress opens SSH, RDP or all ports to the internet |
+| [`terraform/imds-v1-allowed`](docs/rules.md#terraformimds-v1-allowed) | error | EC2 instance or launch template allows IMDSv1 |
 
 </details>
 

@@ -2544,6 +2544,46 @@ object is read, and one that has to be worked out first, such as in a `for`, a
 conditional or a function, is not. Comments, strings and
 heredocs are skipped, and findings are capped at 100 per file.
 
+## terraform/imds-v1-allowed
+
+Severity: `error` | CWE: CWE-918 | Applies to: `**/*.tf`
+
+Flags `http_tokens = "optional"` inside `metadata_options` on `aws_instance`,
+`aws_launch_template`, `aws_launch_configuration` and `aws_spot_instance_request`
+resources, also written as `dynamic "metadata_options"`. IMDSv1 lets any code on
+the instance query the metadata service without a session token, so an SSRF
+bug can steal temporary IAM credentials.
+
+```hcl
+# finding
+resource "aws_instance" "web" {
+  metadata_options {
+    http_tokens = "optional"
+  }
+}
+
+# clean
+resource "aws_instance" "web" {
+  metadata_options {
+    http_tokens = "required"
+  }
+}
+
+# quiet: the whole metadata service is disabled
+resource "aws_instance" "web" {
+  metadata_options {
+    http_endpoint = "disabled"
+    http_tokens   = "optional"
+  }
+}
+```
+
+Set `http_tokens = "required"` to enforce IMDSv2. A block that also sets
+`http_endpoint = "disabled"` is not reported, because the metadata service is
+off either way. Variables and the results of functions are not resolved.
+Comments, strings and heredocs are skipped, and findings are capped at 100 per
+file.
+
 ## Adding a rule
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the contract and
